@@ -9,8 +9,7 @@
 
 ```
 qieshuiguo/
-├── index.html        # 页面结构（约 7 KB）
-├── style.css         # 样式（约 15 KB）
+├── index.html        # 页面结构 + 内联样式（约 23 KB）
 ├── three.min.js      # three.js r170（MIT）
 ├── app.js            # 游戏逻辑（约 100 KB）
 ├── assets/
@@ -23,7 +22,8 @@ qieshuiguo/
 
 ## 相对原版的优化
 
-- 拆分为独立可缓存的 HTML / CSS / JS / 图片 / 音频，首屏不再是一个约 4.9 MB 的内联大 HTML；gzip 后传输量由约 3.0 MB 降到约 1.1 MB。
+- 拆分为 HTML / JS / 图片 / 音频，首页 HTML 约 23 KB（样式内联，无额外 CSS 请求），首屏不再是一个约 4.9 MB 的内联大 HTML；gzip 后传输量由约 3.0 MB 降到约 1.1 MB。
+- 脚本、贴图与音效优先走 jsDelivr CDN（国内访问更快），失败或超时会自动回退到本站 GitHub Pages 资源；首屏提前预加载三张 WebP 图集。
 - 水果表皮/果肉纹理改为预烘焙图集，省去启动时在浏览器里用 Canvas 逐一绘制上万个圆的 10 秒级卡顿，点开始基本即进游戏。
 - 音效改为外部 MP3 精灵图，进页面后再后台预取、首次点击时解码。
 - 移除了原页面上的抖音账号展示与主页码弹窗，页面只保留游戏本身。

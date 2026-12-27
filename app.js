@@ -1,10 +1,33 @@
 (async()=>{
 const __QS_ATLAS={"tiles":{"apple":{"sx":0,"sy":0,"px":0,"py":1024},"orange":{"sx":512,"sy":0,"px":384,"py":1024},"berry":{"sx":1024,"sy":0,"px":768,"py":1024},"kiwi":{"sx":1536,"sy":0,"px":1152,"py":1024},"pine":{"sx":0,"sy":256,"px":0,"py":1408},"melon":{"sx":512,"sy":256,"px":384,"py":1408},"coco":{"sx":1024,"sy":256,"px":768,"py":1408},"gold":{"sx":1536,"sy":256,"px":1152,"py":1408},"banana":{"sx":0,"sy":512,"px":0,"py":1792},"frost":{"sx":512,"sy":512,"px":384,"py":1792},"gem":{"sx":1024,"sy":512,"px":768,"py":1792},"prism":{"sx":1536,"sy":512,"px":1152,"py":1792},"fire":{"sx":0,"sy":768,"px":0,"py":2176},"clock":{"sx":512,"sy":768,"px":384,"py":2176}}};
+const CDN='https://cdn.jsdelivr.net/gh/wwsunshine/qieshuiguo@main/';
+const RAW='https://raw.githubusercontent.com/wwsunshine/qieshuiguo/main/';
+function loadImageInto(img,path,onload){
+ const urls=[CDN+path,path,RAW+path];
+ let i=0,timer=null,done=false;
+ img.crossOrigin='anonymous';
+ const cleanup=()=>{if(timer){clearTimeout(timer);timer=null}};
+ const next=()=>{
+  cleanup();if(done)return;
+  if(i>=urls.length){img.onerror=null;return}
+  img.src=urls[i];
+  timer=setTimeout(()=>{i++;next()},7000);
+ };
+ img.onload=()=>{if(done)return;done=true;cleanup();onload&&onload()};
+ img.onerror=()=>{cleanup();i++;next()};
+ next();
+}
+function loadAssetImage(path){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.decoding='async';
+  const guard=setTimeout(()=>reject(Error('image '+path)),22000);
+  loadImageInto(img,path,()=>{clearTimeout(guard);resolve(img)});
+ });
+}
 const skinTiles={},pulpTiles={};
 async function loadSkinTiles(){
  try{
-  const img=new Image();img.decoding='async';img.src='assets/skins.webp';
-  if(img.decode)await img.decode();else await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});
+  const img=await loadAssetImage('assets/skins.webp');
   for(const k in __QS_ATLAS.tiles){
    const t=__QS_ATLAS.tiles[k];
    const sc=document.createElement('canvas');sc.width=512;sc.height=256;sc.getContext('2d').drawImage(img,t.sx,t.sy,512,256,0,0,512,256);skinTiles[k]=sc;
@@ -491,7 +514,11 @@ const sound=(()=>{
  const lanes=[0,1].map(()=>({last:-1,slot:-1,wind:-1,quiet:-1}));
  const laneFor=pan=>lanes[mode==='duel'&&pan>0?1:0];
  function prefetch(){
-  if(!sfxLoading)sfxLoading=fetch('assets/sfx.mp3').then(r=>{if(!r.ok)throw Error('sfx '+r.status);return r.arrayBuffer()});
+  if(!sfxLoading){
+   const urls=[CDN+'assets/sfx.mp3','assets/sfx.mp3',RAW+'assets/sfx.mp3'];let i=0;
+   const next=()=>fetch(urls[i++]).then(r=>{if(!r.ok)throw Error('sfx '+r.status);return r.arrayBuffer()}).catch(err=>i<urls.length?next():Promise.reject(err));
+   sfxLoading=next().catch(err=>{sfxLoading=null;throw err})
+  }
   return sfxLoading
  }
  function decodeAudio(){
@@ -1196,8 +1223,7 @@ function volts(v,n,s,time,A){
 const liquidMaps=["assets/liquid-0.webp","assets/liquid-1.webp"].map(src=>{
  const i=new Image(),map=new T.Texture(i);
  map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;
- i.decoding='async';
- i.onload=()=>{map.needsUpdate=true;renderer?.initTexture(map)};i.src=src;return map
+ i.decoding='async';loadImageInto(i,src,()=>{map.needsUpdate=true;renderer?.initTexture(map)});return map
 });
 const sheets=[],maxSheets=72;
 const sheetGeometry=new T.PlaneGeometry(1,1);

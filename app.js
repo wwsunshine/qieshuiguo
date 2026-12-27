@@ -1,9 +1,10 @@
 (async()=>{
 const __QS_ATLAS={"tiles":{"apple":{"sx":0,"sy":0,"px":0,"py":1024},"orange":{"sx":512,"sy":0,"px":384,"py":1024},"berry":{"sx":1024,"sy":0,"px":768,"py":1024},"kiwi":{"sx":1536,"sy":0,"px":1152,"py":1024},"pine":{"sx":0,"sy":256,"px":0,"py":1408},"melon":{"sx":512,"sy":256,"px":384,"py":1408},"coco":{"sx":1024,"sy":256,"px":768,"py":1408},"gold":{"sx":1536,"sy":256,"px":1152,"py":1408},"banana":{"sx":0,"sy":512,"px":0,"py":1792},"frost":{"sx":512,"sy":512,"px":384,"py":1792},"gem":{"sx":1024,"sy":512,"px":768,"py":1792},"prism":{"sx":1536,"sy":512,"px":1152,"py":1792},"fire":{"sx":0,"sy":768,"px":0,"py":2176},"clock":{"sx":512,"sy":768,"px":384,"py":2176}}};
-const CDN='https://cdn.jsdelivr.net/gh/wwsunshine/qieshuiguo@main/';
-const RAW='https://raw.githubusercontent.com/wwsunshine/qieshuiguo/main/';
+const CDN_BASES=['https://testingcf.jsdelivr.net/gh/wwsunshine/qieshuiguo@0d53cea/','https://gcore.jsdelivr.net/gh/wwsunshine/qieshuiguo@0d53cea/'];
+const RAW='https://raw.githubusercontent.com/wwsunshine/qieshuiguo/0d53cea/';
+function assetUrls(path){return CDN_BASES.map(b=>b+path).concat([path,RAW+path])}
 function loadImageInto(img,path,onload){
- const urls=[CDN+path,path,RAW+path];
+ const urls=assetUrls(path);
  let i=0,timer=null,done=false;
  img.crossOrigin='anonymous';
  const cleanup=()=>{if(timer){clearTimeout(timer);timer=null}};
@@ -515,7 +516,7 @@ const sound=(()=>{
  const laneFor=pan=>lanes[mode==='duel'&&pan>0?1:0];
  function prefetch(){
   if(!sfxLoading){
-   const urls=[CDN+'assets/sfx.mp3','assets/sfx.mp3',RAW+'assets/sfx.mp3'];let i=0;
+   const urls=assetUrls('assets/sfx.mp3');let i=0;
    const next=()=>fetch(urls[i++]).then(r=>{if(!r.ok)throw Error('sfx '+r.status);return r.arrayBuffer()}).catch(err=>i<urls.length?next():Promise.reject(err));
    sfxLoading=next().catch(err=>{sfxLoading=null;throw err})
   }
